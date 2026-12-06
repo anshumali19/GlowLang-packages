@@ -16,7 +16,9 @@ project's dependencies and can install the GlowLang toolchain itself.
 | `gdu remove <pkg>` | Remove a dependency and its file |
 | `gdu resolve` | Resolve versions and write `Glow.lock` (with SHA-256 checksums) |
 | `gdu verify [pkg]` | Check installed packages against their SHA-256 checksums |
-| `gdu list`, `gdu info <pkg>`, `gdu search <query>`, `gdu outdated` | Inspect packages |
+| `gdu list`, `gdu info <pkg>`, `gdu outdated` | Inspect packages |
+| `gdu search <text>` | Search the registry's `index.txt` by name and description |
+| `gdu publish <pkg> <version>` | Write `publish/packages/<pkg>/` for a pull request to the registry; uploads nothing |
 | `gdu cache list`, `gdu cache clean` | Manage the download cache |
 | `gdu install glowlang` | Download the latest GlowLang release and add it to PATH |
 | `gdu run <file>` | Run a GlowLang script |
@@ -31,9 +33,22 @@ project's dependencies and can install the GlowLang toolchain itself.
 
 ## Where packages come from
 
-`gdu install <name>` first looks for the package in a local GlowLang `lib/` folder, then downloads
-`packages/<name>/<name>.glow` from the registry on GitHub (via `curl`). If neither has it, the
+`gdu install <name>` takes the package from the download cache, from the URL given in
+`Glow.deps`, from a local GlowLang `lib/` folder, or else downloads
+`packages/<name>/<name>.glow` from the registry on GitHub, in that order. If none has it, the
 install fails with an error.
+
+The registry's root holds `index.txt`, one `name<TAB>version<TAB>description` line per
+package, which `gdu search` reads. The `GDU_REGISTRY` environment variable points gdu at
+another copy of the registry (an `https://` URL, or `http://` to this machine);
+`tests/test_gdu.glow` uses it.
+
+Downloads run `curl` with an argument list, never through a shell, into
+`.glow_pkg/.cache/download.tmp`. When `Glow.lock` has a checksum for the package, the file must
+match it before it is copied into `.glow_pkg/`; a download or a cached copy that does not match
+is deleted and the install fails (exit code 1). Names (letters, digits, `_`, `-`), versions and
+URLs (`https://`, or `http://` to 127.0.0.1 or localhost) are checked where they are read, since
+they become file names and download addresses.
 
 ## How programs load packages
 
