@@ -1,0 +1,11 @@
+ai	1.0.0	Neural networks for GlowLang: Layer, NeuralNet, losses, optimizers and a training loop.
+database	1.0.0	Small SQLite connector (Database class) built on the built-in sqlite module.
+dataset	1.0.0	Load, split, shuffle, batch and transform datasets for machine-learning pipelines.
+db	1.0.0	Minimal SQLite model helper (Model class: create_table, insert).
+http	1.0.0	HTTP client: GET, POST, PUT, DELETE with headers and timeouts (HttpClient, http_get, http_post).
+json	1.0.0	JSON utilities: path queries, schema validation, diff, merge and pretty-printing.
+middleware	1.0.0	Composable middleware pipeline for HTTP request and response processing.
+ml_pipeline	1.0.0	Machine-learning pipeline steps for training and evaluating models.
+natural	1.0.0	Natural-language helpers: keep, apply, even, avg, root, dist.
+tensor	1.0.0	Tensor helpers: creation, statistics, activations, normalization and matrix operations.
+web	1.0.0	Web framework: router, middleware, request/response objects and JSON responses.
