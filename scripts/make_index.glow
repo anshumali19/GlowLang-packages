@@ -1,0 +1,14 @@
+# Writes index.txt, which `gdu search` downloads: one line per package,
+# name<TAB>version<TAB>description, from packages/<name>/package.json.
+# Run it from the repository's root after adding or changing a package.
+let lines = []
+for each name in sorted(fs.list("packages")):
+    let meta = fs.join("packages", name, "package.json")
+    when fs.exists(meta):
+        let p = json.parse(fs.read(meta))
+        let desc = p["description"].replace("\t", " ").replace("\n", " ")
+        lines.push(name + "\t" + p["version"] + "\t" + desc)
+    end
+end
+fs.write("index.txt", "\n".join(lines) + "\n")
+show "index.txt:", len(lines), "packages"

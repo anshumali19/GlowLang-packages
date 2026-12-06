@@ -14,7 +14,9 @@ Thank you for adding to the GlowLang ecosystem! To publish a package:
    # write demo/app.glow that does: use "<name>" ... and run it:
    glowlang run demo/app.glow
    ```
-7. Commit with a sign-off (`git commit -s`, Developer Certificate of Origin) and open a pull
+7. Run `glowlang scripts/make_index.glow` from the repository root. It rewrites `index.txt`,
+   the list `gdu search` reads, from every `package.json`. Commit `index.txt` with the package.
+8. Commit with a sign-off (`git commit -s`, Developer Certificate of Origin) and open a pull
    request.
 
 ## `package.json`
