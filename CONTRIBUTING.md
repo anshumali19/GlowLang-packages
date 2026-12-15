@@ -16,6 +16,8 @@ Thank you for adding to the GlowLang ecosystem! To publish a package:
    ```
 7. Run `glowlang scripts/make_index.glow` from the repository root. It rewrites `index.txt`,
    the list `gdu search` reads, from every `package.json`. Commit `index.txt` with the package.
+   Do not edit `SHA256SUMS` or `SHA256SUMS.sig`: after a merge, the sign workflow writes the
+   checksum of every package file and signs it, and `gdu` installs only files that match.
 8. Commit with a sign-off (`git commit -s`, Developer Certificate of Origin) and open a pull
    request.
 

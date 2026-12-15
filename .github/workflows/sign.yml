@@ -1,0 +1,55 @@
+name: Sign the registry
+
+# On every push to main: SHA256SUMS gets the SHA-256 of each package file
+# (packages/<name>/<name>.glow), and SHA256SUMS.sig its Ed25519 signature
+# with the GlowLang release key. gdu installs a package from the registry
+# only when both match. The commit this job pushes is made with
+# GITHUB_TOKEN, so it does not start the job again.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sign-registry
+  cancel-in-progress: false
+
+jobs:
+  sign:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Sign SHA256SUMS
+        env:
+          GDU_SIGNING_KEY: ${{ secrets.GDU_SIGNING_KEY }}
+          # RELEASE_KEY in GlowLang-core's tools/gdu/gdu.c.
+          RELEASE_KEY: d60651e88d89eedc504ca15f94bd4a786f1a99a6ccc90bb22ce9d96b46e53fc3
+        run: |
+          if [ -z "$GDU_SIGNING_KEY" ]; then echo "The GDU_SIGNING_KEY secret is missing"; exit 1; fi
+          for dir in packages/*/; do
+            name=$(basename "$dir")
+            if [ -f "packages/$name/$name.glow" ]; then sha256sum "packages/$name/$name.glow"; fi
+          done > SHA256SUMS
+          cat SHA256SUMS
+          umask 077
+          printf '%s\n' "$GDU_SIGNING_KEY" > "$RUNNER_TEMP/key.pem"
+          openssl pkey -in "$RUNNER_TEMP/key.pem" -pubout -out "$RUNNER_TEMP/pub.pem"
+          have=$(openssl pkey -pubin -in "$RUNNER_TEMP/pub.pem" -outform DER | tail -c 32 | od -An -tx1 | tr -d ' \n')
+          if [ "$have" != "$RELEASE_KEY" ]; then rm -f "$RUNNER_TEMP/key.pem"; echo "GDU_SIGNING_KEY is not the key gdu checks"; exit 1; fi
+          # A signature that still matches needs no new commit.
+          if [ -f SHA256SUMS.sig ] && openssl pkeyutl -verify -pubin -inkey "$RUNNER_TEMP/pub.pem" -rawin -in SHA256SUMS -sigfile SHA256SUMS.sig >/dev/null 2>&1; then
+            rm -f "$RUNNER_TEMP/key.pem"
+            echo "SHA256SUMS is unchanged and signed"
+            exit 0
+          fi
+          openssl pkeyutl -sign -inkey "$RUNNER_TEMP/key.pem" -rawin -in SHA256SUMS -out SHA256SUMS.sig
+          rm -f "$RUNNER_TEMP/key.pem"
+          openssl pkeyutl -verify -pubin -inkey "$RUNNER_TEMP/pub.pem" -rawin -in SHA256SUMS -sigfile SHA256SUMS.sig
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add SHA256SUMS SHA256SUMS.sig
+          git commit -m "Sign SHA256SUMS for ${GITHUB_SHA::7}"
+          git push
