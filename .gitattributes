@@ -1,0 +1,3 @@
+# Signed files: a CRLF line end would break the signature.
+SHA256SUMS -text
+SHA256SUMS.sig -text

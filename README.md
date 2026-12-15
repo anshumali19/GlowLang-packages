@@ -26,7 +26,9 @@ repository (`gdu/`).
 gdu install json
 ```
 
-`gdu` saves the package as `.glow_pkg/json.glow` in your project and records it in `Glow.deps`.
+`gdu` saves the package as `.glow_pkg/json.glow` in your project and records it in `Glow.deps`. It
+installs the file only when it matches `SHA256SUMS`, which the sign workflow writes and signs
+with the GlowLang release key after every change to `main`.
 Then load it by name:
 
 ```glow
