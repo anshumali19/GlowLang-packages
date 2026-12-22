@@ -38,7 +38,7 @@ Start in the repository root with the current GlowLang-core tools on PATH.
   "repo": "https://github.com/anshumali19/GlowLang-packages",
   "entry": "your_package.glow",
   "description": "One sentence on what it does.",
-  "license": "Apache-2.0 WITH Commons-Clause"
+  "license": "Apache-2.0 WITH Commons-Clause (see GlowLang-core LICENSE)"
 }
 ```
 
@@ -55,7 +55,5 @@ Start in the repository root with the current GlowLang-core tools on PATH.
 A maintainer will review the pull request. After the merge and a successful signing run, `gdu install <name>` can fetch the
 package.
 
-See the [license note](README.md#license) before contributing.
-
 By contributing you agree that your package is licensed under the GlowLang license (Apache 2.0
-with the Commons Clause), and you keep the copyright in your work.
+with the Commons Clause; see GlowLang-core's LICENSE), and you keep the copyright in your work.

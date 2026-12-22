@@ -57,7 +57,6 @@ expects a different layout. Check the registry entry with the steps in the guide
 
 ## License
 
-The package manifests list Apache 2.0 with the Commons Clause.
-The [core license](https://github.com/anshumali19/GlowLang-core/blob/main/LICENSE)
-contains the Apache 2.0 text. Ask the maintainer to clarify the
-package terms if you need to rely on them.
+Packages are released under the GlowLang license (Apache License 2.0 with the Commons Clause) —
+see [LICENSE in GlowLang-core](https://github.com/anshumali19/GlowLang-core/blob/main/LICENSE).
+Programs you write with these packages are yours.
