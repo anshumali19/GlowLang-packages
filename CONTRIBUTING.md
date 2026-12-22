@@ -1,6 +1,6 @@
 # Contributing a Package
 
-Thank you for adding to the GlowLang ecosystem! To publish a package:
+Start in the repository root with the current GlowLang-core tools on PATH.
 
 1. **Fork** this repository and create a branch.
 2. Create a directory `packages/<name>/` (lowercase, words joined with `_`).
@@ -8,13 +8,20 @@ Thank you for adding to the GlowLang ecosystem! To publish a package:
    <name>` downloads; users load it with `use "<name>"`.
 4. Add `packages/<name>/package.json` (format below).
 5. Add `packages/<name>/README.md` with a short description and a usage example that runs.
-6. Test it with the current GlowLang build:
+6. Test the source from a clean directory before publishing. For example,
+   for the existing JSON package, run these commands in a fresh checkout.
+
    ```bash
-   mkdir -p demo/.glow_pkg && cp packages/<name>/<name>.glow demo/.glow_pkg/
-   # write demo/app.glow that does: use "<name>" ... and run it:
-   glowlang run demo/app.glow
+   mkdir -p demo/.glow_pkg
+   cp packages/json/json.glow demo/.glow_pkg/
+   printf '%s\n' 'use "json"' 'show jpath({"user": {"name": "Ada"}}).get("user.name")' > demo/app.glow
+   (cd demo && glowlang run app.glow)
    ```
-7. Run `glowlang scripts/make_index.glow` from the repository root. It rewrites `index.txt`,
+
+   Expect `Ada`. For your own package, change the file and the example
+   together. Check a function result as well as the import.
+
+7. Run `glowlang run scripts/make_index.glow` from the repository root. It rewrites `index.txt`,
    the list `gdu search` reads, from every `package.json`. Commit `index.txt` with the package.
    Do not edit `SHA256SUMS` or `SHA256SUMS.sig`: after a merge, the sign workflow writes the
    checksum of every package file and signs it, and `gdu` installs only files that match.
@@ -45,7 +52,7 @@ Thank you for adding to the GlowLang ecosystem! To publish a package:
   [language reference](https://github.com/anshumali19/GlowLang-core/blob/main/docs/language_reference.md).
 * Describe what the package really does — no performance claims without a benchmark.
 
-A maintainer will review the pull request. Once merged, `gdu install <name>` can fetch the
+A maintainer will review the pull request. After the merge and a successful signing run, `gdu install <name>` can fetch the
 package.
 
 By contributing you agree that your package is licensed under the GlowLang license (Apache 2.0

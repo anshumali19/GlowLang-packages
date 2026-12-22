@@ -1,8 +1,7 @@
 # GlowLang Packages
 
-The public package registry for [GlowLang](https://github.com/anshumali19/GlowLang-core). Every
-package here can be installed with `gdu`, the Glow Dependency Utility, which also lives in this
-repository (`gdu/`).
+The public package registry for [GlowLang](https://github.com/anshumali19/GlowLang-core). Use the `gdu` shipped with GlowLang-core.
+The older source in this repository does not check signed registry downloads.
 
 ## Packages
 
@@ -26,10 +25,12 @@ repository (`gdu/`).
 gdu install json
 ```
 
-`gdu` saves the package as `.glow_pkg/json.glow` in your project and records it in `Glow.deps`. It
-installs the file only when it matches `SHA256SUMS`, which the sign workflow writes and signs
-with the GlowLang release key after every change to `main`.
-Then load it by name:
+`gdu` saves the package as `.glow_pkg/json.glow` in your project and records it in `Glow.deps`. For a
+registry download, it checks the signature on `SHA256SUMS` and matches the package
+against its checksum. See [where packages come from](gdu/GDU_DESIGN.md) for
+cache, URL and local file handling.
+Save this as `app.glow` and run `glowlang run app.glow` in the same directory.
+The last line prints `Ada`.
 
 ```glow
 use "json"
@@ -38,46 +39,21 @@ let data = json.parse('{"user": {"name": "Ada"}}')
 show jpath(data).get("user.name")
 ```
 
-`use "name"` looks for `name.glow` next to your program first, then for an installed package in
+`use "name"` looks for `name.glow` next to the importing file or in the current directory first, then for an installed package in
 `.glow_pkg/`, then in GlowLang's bundled `lib/` folder.
 
 ## Installing GlowLang and `gdu`
 
-### Option 1: pre-built binaries
-
-Download an archive for Windows, Linux or macOS (x64) from the
-**[Releases page](https://github.com/anshumali19/GlowLang-packages/releases)**, or let `gdu`
-download the latest release and add it to your PATH:
-
-```bash
-gdu install glowlang
-```
-
-The published releases can lag behind the source in
-[GlowLang-core](https://github.com/anshumali19/GlowLang-core). For the newest fixes, build from
-source (option 2).
-
-### Option 2: build from source
-
-```bash
-git clone https://github.com/anshumali19/GlowLang-core.git
-cd GlowLang-core
-make                  # Linux/macOS: builds bin/glowlang and bin/gdu
-.\build.bat           # Windows (Visual Studio Build Tools + vcpkg; see the core README)
-```
-
-### Building only `gdu`
-
-```bash
-cd GlowLang-packages/gdu
-# Debian/Ubuntu prerequisites: sudo apt-get install -y gcc libsqlite3-dev libssl-dev
-gcc gdu.c -o gdu -O2 -lsqlite3 -lcrypto     # or simply: make
-```
+Use the [installation guide](https://github.com/anshumali19/GlowLang-core/blob/main/README.md)
+or download an archive from [Releases](https://github.com/anshumali19/GlowLang-packages/releases).
+Keep the bundled `lib/` with the executables. In a configured Linux source
+checkout of GlowLang-core, `make` builds both executables and `make tools`
+builds just `bin/gdu`.
 
 ## Contributing a package
 
-See the [package contributor guide](CONTRIBUTING.md). `gdu/package_lint.glow` checks a package's
-layout before you open a pull request.
+See the [package contributor guide](CONTRIBUTING.md). The local project linter
+expects a different layout. Check the registry entry with the steps in the guide.
 
 ## License
 

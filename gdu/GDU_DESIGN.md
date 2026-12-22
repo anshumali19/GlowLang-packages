@@ -1,9 +1,8 @@
 # gdu (Glow Dependency Utility)
 
-`gdu` is GlowLang's package manager. It is a single C program (`gdu.c`, linked with SQLite and
-OpenSSL's libcrypto) that installs packages from the
-[GlowLang-packages](https://github.com/anshumali19/GlowLang-packages) registry, tracks a
-project's dependencies and can install the GlowLang toolchain itself.
+Use [the package manager built by GlowLang-core](https://github.com/anshumali19/GlowLang-core/tree/main/tools/gdu)
+for the commands below. The older C source in this directory lacks the
+signed registry check. The core build produces `bin/gdu` with `make tools`.
 
 ## Commands
 
@@ -33,22 +32,15 @@ project's dependencies and can install the GlowLang toolchain itself.
 
 ## Where packages come from
 
-`gdu install <name>` takes the package from the download cache, from the URL given in
-`Glow.deps`, from a local GlowLang `lib/` folder, or else downloads
-`packages/<name>/<name>.glow` from the registry on GitHub, in that order. If none has it, the
-install fails with an error.
+For a package install, core checks the project cache first, then a URL
+from `Glow.deps` if supplied, then the project's `lib/<name>.glow`.
+If none supplies a file, it looks in the registry. A registry download
+must match the entry for `packages/<name>/<name>.glow` in the signed
+`SHA256SUMS`. That check applies to registry downloads only.
 
-The registry's root holds `index.txt`, one `name<TAB>version<TAB>description` line per
-package, which `gdu search` reads. The `GDU_REGISTRY` environment variable points gdu at
-another copy of the registry (an `https://` URL, or `http://` to this machine);
-`tests/test_gdu.glow` uses it.
-
-Downloads run `curl` with an argument list, never through a shell, into
-`.glow_pkg/.cache/download.tmp`. When `Glow.lock` has a checksum for the package, the file must
-match it before it is copied into `.glow_pkg/`; a download or a cached copy that does not match
-is deleted and the install fails (exit code 1). Names (letters, digits, `_`, `-`), versions and
-URLs (`https://`, or `http://` to 127.0.0.1 or localhost) are checked where they are read, since
-they become file names and download addresses.
+The registry holds one source file per package. A version label alone
+cannot recover an older file. If `Glow.lock` contains a checksum for the
+package, the file must match it regardless of the source.
 
 ## How programs load packages
 
