@@ -1,7 +1,6 @@
 # GlowLang Packages
 
-The public package registry for [GlowLang](https://github.com/anshumali19/GlowLang-core). Use the `gdu` shipped with GlowLang-core.
-The older source in this repository does not check signed registry downloads.
+The public package registry for [GlowLang](https://github.com/anshumali19/GlowLang-core). `gdu`, its package manager, comes with GlowLang.
 
 ## Packages
 
@@ -27,7 +26,7 @@ gdu install json
 
 `gdu` saves the package as `.glow_pkg/json.glow` in your project and records it in `Glow.deps`. For a
 registry download, it checks the signature on `SHA256SUMS` and matches the package
-against its checksum. See [where packages come from](gdu/GDU_DESIGN.md) for
+against its checksum. See [where packages come from](https://github.com/anshumali19/GlowLang-core/blob/main/tools/gdu/GDU_DESIGN.md) for
 cache, URL and local file handling.
 Save this as `app.glow` and run `glowlang run app.glow` in the same directory.
 The last line prints `Ada`.
@@ -52,8 +51,7 @@ builds just `bin/gdu`.
 
 ## Contributing a package
 
-See the [package contributor guide](CONTRIBUTING.md). The local project linter
-expects a different layout. Check the registry entry with the steps in the guide.
+See the [package contributor guide](CONTRIBUTING.md).
 
 ## License
 
