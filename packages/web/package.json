@@ -5,5 +5,5 @@
   "repo": "https://github.com/anshumali19/GlowLang-packages",
   "entry": "web.glow",
   "description": "Web framework: router, middleware, request/response objects and JSON responses.",
-  "license": "Apache-2.0 WITH Commons-Clause (see GlowLang-core LICENSE)"
+  "license": "Apache-2.0"
 }

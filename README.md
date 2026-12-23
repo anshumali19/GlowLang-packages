@@ -55,6 +55,5 @@ See the [package contributor guide](CONTRIBUTING.md).
 
 ## License
 
-Packages are released under the GlowLang license (Apache License 2.0 with the Commons Clause) —
-see [LICENSE in GlowLang-core](https://github.com/anshumali19/GlowLang-core/blob/main/LICENSE).
+The packages are released under the Apache License 2.0, as GlowLang itself is: see [LICENSE](LICENSE).
 Programs you write with these packages are yours.
