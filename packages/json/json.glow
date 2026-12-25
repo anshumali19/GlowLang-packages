@@ -109,11 +109,11 @@ blueprint JsonValidator:
             let actual = type(data)
             when expected == "string" and actual != "string":
                 append(self.errors, path + ": expected string, got " + actual)
-            eif expected == "integer" and actual != "integer":
+            eif expected == "integer" and actual != "int":
                 append(self.errors, path + ": expected integer, got " + actual)
-            eif expected == "number" and actual != "integer" and actual != "float":
+            eif expected == "number" and actual != "int" and actual != "float":
                 append(self.errors, path + ": expected number, got " + actual)
-            eif expected == "boolean" and actual != "boolean":
+            eif expected == "boolean" and actual != "bool":
                 append(self.errors, path + ": expected boolean, got " + actual)
             eif expected == "list" and actual != "list":
                 append(self.errors, path + ": expected list, got " + actual)
@@ -202,7 +202,7 @@ func _diff_recursive(a, b, path, changes):
         when len(b) > max_len:
             max_len = len(b)
         end
-        for i from 0 to max_len:
+        for i from 0 to max_len - 1:
             when i < len(a) and i < len(b):
                 _diff_recursive(a[i], b[i], path + "[" + i + "]", changes)
             eif i >= len(a):
@@ -250,7 +250,7 @@ func _pretty_format(data, indent):
             when not first:
                 result = result + ",\n"
             end
-            result = result + inner_pad + "\"" + key + "\": " + _pretty_format(data[key], indent + 1)
+            result = result + inner_pad + json.stringify(key) + ": " + _pretty_format(data[key], indent + 1)
             first = false
         end
         result = result + "\n" + pad + "}"
@@ -268,7 +268,7 @@ func _pretty_format(data, indent):
         result = result + "\n" + pad + "]"
         return result
     eif type(data) == "string":
-        return "\"" + data + "\""
+        return json.stringify(data)
     eif data is none:
         return "null"
     otherwise:

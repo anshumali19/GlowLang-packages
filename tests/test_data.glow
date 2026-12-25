@@ -1,0 +1,49 @@
+# json, tensor, http and db. Run from the repository's root:
+#   glowlang run tests/test_data.glow
+use "packages/json/json.glow"
+use "packages/tensor/tensor.glow"
+use "packages/http/http.glow"
+use "packages/db/db.glow"
+
+func check(what, got, want):
+    when str(got) != str(want):
+        throw what + ": got " + str(got) + ", want " + str(want)
+    end
+end
+
+let v = JsonValidator()
+let schema = {"properties": {"n": {"type": "integer"}, "x": {"type": "number"}, "b": {"type": "boolean"}}}
+check("valid data", v.validate({"n": 1, "x": 2, "b": true}, schema), true)
+check("wrong types", v.validate({"n": "1", "x": "2", "b": 0}, schema), false)
+check("three errors", len(v.get_errors()), 3)
+check("equal lists", len(json_diff([1, 2], [1, 2])), 0)
+check("longer list", json_diff([1], [1, 2])[0]["value"], 2)
+let odd = {"a \"b\"": "line\nbreak \\ \"quote\"", "list": [1, none, true]}
+check("json_pretty", json.stringify(json.parse(json_pretty(odd))), json.stringify(odd))
+
+let t = tensor_from_list([1.0, 2.0, 3.0, 4.0])
+check("std", math.round(tensor_std(t, 4) * 1000000), 1118034)
+let parts = tensor_softmax(t, 4)
+check("softmax", math.round(tensor_sum(parts, 4) * 1000000), 1000000)
+check("sigmoid", tensor_to_list(tensor_sigmoid(tensor_from_list([0.0]), 1), 1)[0], 0.5)
+check("tanh of a big number", tensor_to_list(tensor_tanh(tensor_from_list([1000.0]), 1), 1)[0], 1)
+
+let url = URLBuilder("http://localhost").path("find").param("q", "a b&c").param("n", 2).build()
+check("query", url, "http://localhost/find?q=a%20b%26c&n=2")
+
+let m = Model()
+m.init(":memory:")
+m.create_table("users", {"name": "TEXT"})
+m.insert("users", {"name": "O'Brien"})
+m.insert("users", {"name": "x'); DROP TABLE users; --"})
+let rows = m.find_all("users")
+check("both rows", len(rows), 2)
+check("a quote is data", rows[0]["name"], "O'Brien")
+let refused = false
+try:
+    m.create_table("users; DROP TABLE users", {"name": "TEXT"})
+catch e:
+    refused = true
+end
+check("a bad table name is refused", refused, true)
+show "data: ok"

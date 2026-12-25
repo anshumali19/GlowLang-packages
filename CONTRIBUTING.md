@@ -21,6 +21,9 @@ Start in the repository root with the current GlowLang-core tools on PATH.
    Expect `Ada`. For your own package, change the file and the example
    together. Check a function result as well as the import.
 
+   The tests of the existing packages are in `tests/`; run them from the repository root, for example
+   `glowlang run tests/test_web.glow`.
+
 7. Run `glowlang run scripts/make_index.glow` from the repository root. It rewrites `index.txt`,
    the list `gdu search` reads, from every `package.json`. Commit `index.txt` with the package.
    Do not edit `SHA256SUMS` or `SHA256SUMS.sig`: after a merge, the sign workflow writes the
@@ -50,6 +53,9 @@ Start in the repository root with the current GlowLang-core tools on PATH.
   (for example `json_merge`, not `merge`) so they do not replace other definitions.
 * Use only functions that exist in GlowLang today; see the
   [language reference](https://github.com/anshumali19/GlowLang-core/blob/main/docs/language_reference.md).
+* Everyone who installs a package gets the same file, whatever their GlowLang version. Words added in
+  1.17.1, such as `give back` and `loop when`, are a syntax error in older versions, so write `return` and
+  `while` in packages for now.
 * Describe what the package really does — no performance claims without a benchmark.
 
 A maintainer will review the pull request. After the merge and a successful signing run, `gdu install <name>` can fetch the

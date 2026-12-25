@@ -1,0 +1,23 @@
+# dataset, ml_pipeline and ai. Run from the repository's root:
+#   glowlang run tests/test_ml.glow
+use "packages/dataset/dataset.glow"
+use "packages/ml_pipeline/ml_pipeline.glow"
+use "packages/ai/ai.glow"
+
+func close_to(what, got, want):
+    when math.abs(got - want) > 0.000001:
+        throw what + ": got " + str(got) + ", want " + str(want)
+    end
+end
+close_to("sigmoid of a big number", sigmoid(1000), 1)
+close_to("sigmoid of a small number", sigmoid(-1000), 0)
+let loss = LossFunction("cross_entropy")
+let p = tensor.zeros(3)
+let t = tensor.zeros(3)
+let wanted = [[0.9, 1.0], [0.2, 0.0], [0.6, 1.0]]
+for i from 0 to 2:
+    p[i] = wanted[i][0]
+    t[i] = wanted[i][1]
+end
+close_to("cross-entropy", loss.compute(p, t, 3), 0.279776564)
+show "ml: ok"

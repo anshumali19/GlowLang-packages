@@ -25,9 +25,9 @@ let client = HttpClient()
 client.set_header("Accept", "text/plain")
 let response = client.get("http://localhost:8080/hello")
 
-if response.ok:
+when response.ok:
     show response.status, response.body
-else:
+otherwise:
     show "Request failed:", response.status, response.error
 end
 
@@ -36,6 +36,9 @@ let page = http_get("http://localhost:8080/")
 let created = http_post_json("http://localhost:8080/items", {"name": "lamp"})
 show page.status, created.status   # 200 404
 ```
+
+`URLBuilder(base).path("find").param("q", "a b").build()` makes a URL with an encoded query; `param`
+needs GlowLang 1.14 or newer.
 
 A response has `status`, `body`, `headers`, `ok` (status 200–299) and `error` (set when the
 request could not be made). On a transport error the status is zero.
