@@ -211,11 +211,23 @@ blueprint Response:
     end
 
     action build():
+        # A line break in a header would let text from the request (a URL
+        # given to redirect, say) add its own headers or a second response.
+        for each key in self.headers:
+            let line = key + str(self.headers[key])
+            when line.contains("\r") or line.contains("\n"):
+                show "[GlowWeb] Error: a response header holds a line break; sending 500 instead"
+                self.status_code = 500
+                self.headers = {"Content-Type": "application/json", "Connection": "close"}
+                self.body = json.stringify({"error": "Internal Server Error"})
+                break
+            end
+        end
         let result = "HTTP/1.1 " + self.status_code + " " + self._status_text() + "\r\n"
         for each key in self.headers:
             result = result + key + ": " + self.headers[key] + "\r\n"
         end
-        result = result + "Content-Length: " + len(self.body) + "\r\n"
+        result = result + "Content-Length: " + str(self.body).byte_len() + "\r\n"
         result = result + "\r\n" + self.body
         return result
     end
@@ -313,9 +325,44 @@ blueprint MiddlewareChain:
 end
 
 # ─── Static File Server Helper ───
+# The file under base_dir that a request path names, or none if the path
+# could reach outside base_dir: "..", backslashes, drive letters and colons,
+# NUL bytes and percent-encoded dots or slashes are all refused. So is any
+# hidden file or folder (a name starting with "."), such as .env or .git,
+# except .well-known, where certificate checks look (RFC 8615).
+func static_file_path(base_dir, request_path):
+    when request_path is none or not request_path.starts_with("/"):
+        return none
+    end
+    let lowered = request_path.lower()
+    when request_path.contains("\\") or request_path.contains(":") or request_path.contains("\0"):
+        return none
+    end
+    when lowered.contains("%2e") or lowered.contains("%2f") or lowered.contains("%5c") or lowered.contains("%00"):
+        return none
+    end
+    let kept = []
+    for each seg in request_path.split("/"):
+        when seg.starts_with(".") and seg != "." and seg != ".well-known":
+            return none
+        end
+        when seg != "" and seg != ".":
+            kept.append(seg)
+        end
+    end
+    when len(kept) == 0:
+        return none
+    end
+    return base_dir + "/" + kept.join("/")
+end
+
 func serve_static(base_dir, req, res):
-    let file_path = base_dir + req.path
-    when fs.exists(file_path):
+    let file_path = static_file_path(base_dir, req.path)
+    let info = none
+    when file_path is not none:
+        info = fs.stat(file_path)
+    end
+    when info is not none and not info["is_dir"]:
         let content = fs.read(file_path)
         # Determine content type from extension
         let ctype = "application/octet-stream"

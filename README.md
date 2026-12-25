@@ -41,6 +41,21 @@ show jpath(data).get("user.name")
 `use "name"` looks for `name.glow` next to the importing file or in the current directory first, then for an installed package in
 `.glow_pkg/`, then in GlowLang's bundled `lib/` folder.
 
+## Updating a package
+
+The registry holds one copy of each package. To get the newest one, delete the `.glow_pkg/.cache` folder
+in your project, where `gdu` keeps earlier downloads, and run `gdu install <name>` again.
+
+Do this for `web`, `db` and `middleware` if you installed them before 25 December 2026. The older `web`
+could send files from outside the folder given to `set_static`, the older `db` put values into the SQL
+text, and in both `web` and `middleware` a line break in a header value could add headers to a response.
+
+If `gdu` says that a package does not match `Glow.lock`, delete its line there, install it, and run
+`gdu resolve`.
+
+GlowLang comes with its own `web`, `db`, `middleware`, `ai`, `dataset`, `ml_pipeline` and `natural`, so
+`use` finds those without installing anything.
+
 ## Installing GlowLang and `gdu`
 
 Use the [installation guide](https://github.com/anshumali19/GlowLang-core/blob/main/README.md)

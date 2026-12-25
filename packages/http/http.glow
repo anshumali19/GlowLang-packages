@@ -164,11 +164,10 @@ blueprint URLBuilder:
         for each part in self.path_parts:
             url = url + "/" + part
         end
-        let first = true
-        # Build query string from params
-        # Note: dict iteration depends on runtime support
-        when len(self.query_params) > 0:
-            url = url + "?"
+        let mark = "?"
+        for each key in self.query_params:
+            url = url + mark + http.url_encode(key) + "=" + http.url_encode(str(self.query_params[key]))
+            mark = "&"
         end
         return url
     end

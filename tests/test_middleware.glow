@@ -1,0 +1,9 @@
+# middleware: line breaks in headers. Run from the repository's root:
+#   glowlang run tests/test_middleware.glow
+use "packages/middleware/middleware.glow"
+
+let raw = Response().redirect("/next\r\nSet-Cookie: a=1").build_http()
+when raw.contains("Set-Cookie"):
+    throw "a redirect added a header"
+end
+show "middleware: ok"

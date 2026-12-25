@@ -61,12 +61,24 @@ blueprint Response:
     end
 
     action build_http():
+        # A line break in a header would let text from the request (a URL
+        # given to redirect, say) add its own headers or a second response.
+        for each key in self.headers:
+            let line = key + str(self.headers[key])
+            when line.contains("\r") or line.contains("\n"):
+                show "[GlowMiddleware] Error: a response header holds a line break; sending 500 instead"
+                self.status = 500
+                self.headers = {"Content-Type": "application/json", "Connection": "close"}
+                self.body = json.stringify({"error": "Internal Server Error"})
+                break
+            end
+        end
         let status_text = self._status_text()
         let result = "HTTP/1.1 " + self.status + " " + status_text + "\r\n"
         for each key in self.headers:
             result = result + key + ": " + self.headers[key] + "\r\n"
         end
-        result = result + "Content-Length: " + len(self.body) + "\r\n"
+        result = result + "Content-Length: " + str(self.body).byte_len() + "\r\n"
         result = result + "\r\n" + self.body
         return result
     end
@@ -167,7 +179,19 @@ blueprint CORS:
     end
 
     action handle(req, res, next):
-        res.set_header("Access-Control-Allow-Origin", self.allowed_origins)
+        # The header holds one origin: "*" when any is allowed, else the
+        # request's own origin if it is in the list (and nothing if not).
+        let origin = req.headers["Origin"]
+        let allowed = self.allowed_origins
+        when type(allowed) == "string":
+            allowed = [allowed]
+        end
+        when allowed.contains("*"):
+            res.set_header("Access-Control-Allow-Origin", "*")
+        eif origin != none and allowed.contains(origin):
+            res.set_header("Access-Control-Allow-Origin", origin)
+            res.set_header("Vary", "Origin")
+        end
         res.set_header("Access-Control-Allow-Methods", self.allowed_methods)
         res.set_header("Access-Control-Allow-Headers", self.allowed_headers)
 

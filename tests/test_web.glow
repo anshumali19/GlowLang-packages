@@ -1,0 +1,37 @@
+# web: files outside the static folder, and line breaks in headers. Run
+# from the repository's root: glowlang run tests/test_web.glow
+use "packages/web/web.glow"
+
+func check(what, got, want):
+    when str(got) != str(want):
+        throw what + ": got " + str(got) + ", want " + str(want)
+    end
+end
+func fetch(path):
+    let res = Response().setup()
+    serve_static("web_test_tmp", Request().setup("GET " + path + " HTTP/1.1\r\nHost: x\r\n\r\n"), res)
+    return str(res.status_code) + " " + res.body
+end
+
+fs.mkdir("web_test_tmp")
+fs.write("web_test_tmp/a.txt", "hi")
+fs.write("web_test_tmp/.env", "KEY=1")
+fs.write("web_test_secret.txt", "secret")
+let got = {}
+for each path in ["/a.txt", "/../web_test_secret.txt", "/%2e%2e/web_test_secret.txt", "/.env", "/", "/none.txt"]:
+    got[path] = fetch(path)
+end
+fs.remove("web_test_tmp/a.txt")
+fs.remove("web_test_tmp/.env")
+fs.remove("web_test_tmp")
+fs.remove("web_test_secret.txt")
+check("a file", got["/a.txt"], "200 hi")
+for each path in ["/../web_test_secret.txt", "/%2e%2e/web_test_secret.txt", "/.env", "/", "/none.txt"]:
+    check(path, got[path], "404 File not found")
+end
+
+let raw = Response().setup().redirect("/next\r\nSet-Cookie: a=1").build()
+check("line break in a header", raw.contains("Set-Cookie"), false)
+raw = Response().setup().text("é").build()
+check("length in bytes", raw.contains("Content-Length: 2\r\n"), true)
+show "web: ok"
