@@ -2,12 +2,12 @@
 
 The public package registry for [GlowLang](https://github.com/anshumali19/GlowLang-core). `gdu`, its package manager, comes with GlowLang.
 
-## What comes with GlowLang 1.17.7?
+## What comes with GlowLang 1.17.8?
 
 The runtime includes `excel.write` and `gzip`. The bundled library includes `mail`,
 loaded with `use "mail"`. Keep `lib/` with the matching runtime. None of these three
 needs a registry install. See the [report examples](https://github.com/anshumali19/GlowLang-examples/tree/main/reports)
-and [release notes](https://github.com/anshumali19/GlowLang-core/blob/main/docs/release_notes_1.17.7.md).
+and [release notes](https://github.com/anshumali19/GlowLang-core/blob/main/docs/release_notes_1.17.8.md).
 
 ## Packages
 
